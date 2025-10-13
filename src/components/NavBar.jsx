@@ -1,7 +1,10 @@
 import logo from "../assets/wunion.svg";
 import Button from "./Button";
+import "../App.css";
+import { useState } from "react";
 
 export default function NavBar() {
+  const [showMenu, setShowMenu] = useState(false);
   return (
     <header className="header">
       <div className="logo">
@@ -9,7 +12,7 @@ export default function NavBar() {
           <img src={logo} alt="western union" />
         </a>
       </div>
-      <nav>
+      <nav className={showMenu ? "show" : ""}>
         <ul>
           <li>
             <a href="">Send Money</a>
@@ -18,11 +21,17 @@ export default function NavBar() {
             <a href="">Find Locations</a>
           </li>
           <li>
+            <span>
+              <i
+                className="bi bi-globe2"
+                style={{ fontSize: "23px", marginRight: "10px" }}
+              ></i>
+            </span>
             <a href="">EN</a>
           </li>
           <li>
-            <button>
-              <i className="fa-thin fa-bars"></i>
+            <button className="menu-btn">
+              <i className="fa-solid fa-bars"></i>
             </button>
           </li>
           <li>
@@ -33,6 +42,25 @@ export default function NavBar() {
           </li>
         </ul>
       </nav>
+      <ul className="menu-icons">
+        <li>
+          <span>
+            <i
+              className="bi bi-globe2"
+              style={{ fontSize: "23px", marginRight: "10px" }}
+            ></i>
+          </span>
+          <a href="">EN</a>
+        </li>
+        <li>
+          <button
+            className="menu-btn"
+            onClick={() => setShowMenu((prev) => !prev)}
+          >
+            <i className="fa-solid fa-bars"></i>
+          </button>
+        </li>
+      </ul>
     </header>
   );
 }

@@ -1,20 +1,58 @@
-import flag from "../assets/flag.svg";
-import { useState } from "react";
+// import flag from "../assets/flag.svg";
+import { useState, useEffect } from "react";
 import arrow from "../assets/drop.svg";
 
-export default function InputField({ text, initialValue = "" }) {
+export default function InputField({
+  text,
+  amount,
+  curCodes,
+  onSetAmount,
+  bool,
+  setBool,
+  currency,
+  onSetCurrency,
+}) {
   const [isDropped, setIsDropped] = useState(false);
-  const [fromAmount, setFromAmount] = useState(initialValue);
+
+  const [flag, setFlag] = useState("");
+
+  useEffect(() => {
+    const fetchFlag = async (currencyCode, func) => {
+      try {
+        const res = await fetch(
+          `https://restcountries.com/v3.1/currency/${currency}`
+        );
+        const data = await res.json();
+        if (data && data[0]?.flags?.png) {
+          setFlag(data[0].flags.png);
+        } else {
+          setFlag(""); // fallback if not found
+        }
+      } catch (error) {
+        console.error("Error fetching flag:", error);
+        setFlag("");
+      }
+    };
+    fetchFlag(currency, setFlag);
+    // fetchFlag(toCurrency, setToFlag);
+  }, [currency]);
 
   return (
     <div className="input-field">
       <label>{text}</label>
-      <input type="text" value={fromAmount} placeholder="7175.00" />
+      <input
+        type="number"
+        value={amount}
+        onChange={(e) => {
+          onSetAmount(e.target.value);
+          setBool(bool);
+        }}
+      />
       <div className="sfield">
-        <span className="flag-box">
-          <img src={flag} alt="" />
+        <span className="flag-box" style={{ backgroundImage: `url(${flag}` }}>
+          {/* <img alt="" className="apiFlag" /> */}
         </span>
-        <span>INR</span>
+        <span>{currency}</span>
         <span>
           <img
             src={arrow}
@@ -25,8 +63,24 @@ export default function InputField({ text, initialValue = "" }) {
         </span>
         {isDropped && (
           <div className="data">
-            <option value="">option 1</option>
-            <option value="">option 2</option>
+            {curCodes.map((item) => (
+              <div>
+                <span
+                  className="flag-box"
+                  style={{ backgroundImage: `url(${flag}` }}
+                ></span>
+                <option
+                  key={item}
+                  onClick={() => {
+                    onSetCurrency(item);
+                    setIsDropped(false);
+                    setBool(bool);
+                  }}
+                >
+                  {item}
+                </option>
+              </div>
+            ))}
           </div>
         )}
       </div>

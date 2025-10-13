@@ -2,39 +2,42 @@ import InputField from "./InputField";
 import doubleArrow from "../assets/double-arrow.svg";
 import Button from "./Button";
 import { useEffect, useState } from "react";
-const url =
-  "https://api.freecurrencyapi.com/v1/latest?apikey=fca_live_5UAdEmBFeFo0dyCzTjWOaMCbmxxPIbPrCGrYCTmv";
 
-export default function HeroSection() {
-  // const [data, setData] = useState(null); // to store fetched data
-  // const [loading, setLoading] = useState(true); // to show loading state
-  // const [error, setError] = useState(null); // to capture any error
+export default function HeroSection({ curCodes, exchangeRates }) {
+  const [fromCurrency, setFromCurrency] = useState("USD");
+  const [toCurrency, setToCurrency] = useState("INR");
+  const [amountInFrom, setAmountInFrom] = useState(true);
+  const [fromAmount, setFromAmount] = useState(1);
+  const [toAmount, setToAmount] = useState(1);
 
-  // useEffect(() => {
-  //   // define async function inside useEffect
-  //   const fetchData = async () => {
-  //     try {
-  //       const response = await fetch(url);
-  //       if (!response.ok) {
-  //         throw new Error(`HTTP error! Status: ${response.status}`);
-  //       }
+  useEffect(() => {
+    if (
+      !exchangeRates ||
+      !exchangeRates[fromCurrency] ||
+      !exchangeRates[toCurrency]
+    )
+      return;
+    if (amountInFrom) {
+      setToAmount(
+        currencyConverter(fromAmount, fromCurrency, toCurrency, exchangeRates)
+      );
+    } else {
+      setFromAmount(
+        currencyConverter(toAmount, toCurrency, fromCurrency, exchangeRates)
+      );
+    }
+  }, [
+    fromAmount,
+    toAmount,
+    fromCurrency,
+    toCurrency,
+    amountInFrom,
+    exchangeRates,
+  ]);
 
-  //       const jsonData = await response.json();
-  //       setData(jsonData); // save data to state
-  //       console.log(jsonData);
-  //     } catch (err) {
-  //       setError(err.message); // capture error
-  //     } finally {
-  //       setLoading(false); // stop loading spinner
-  //     }
-  //   };
-
-  //   fetchData(); // call the async function
-  // }, []); // empty dependency array → runs once on mount
-
-  // Conditional rendering
-  // if (loading) return <p>Loading...</p>;
-  // if (error) return <p style={{ color: "red" }}>Error: {error}</p>;
+  function currencyConverter(amount, fromCurrency, toCurrency, rates) {
+    return ((amount / rates[fromCurrency]) * rates[toCurrency]).toFixed(3);
+  }
 
   return (
     <main className="hero-section">
@@ -45,11 +48,30 @@ export default function HeroSection() {
           currency converter calculator.
         </p>
         <div className="input-box">
-          <InputField text="Send Amount" initialValue={225.0} />
+          <InputField
+            text="Send Amount"
+            amount={fromAmount}
+            curCodes={curCodes}
+            onSetAmount={setFromAmount}
+            bool={true}
+            setBool={setAmountInFrom}
+            currency={fromCurrency}
+            onSetCurrency={setFromCurrency}
+          />
           <span>
             <img src={doubleArrow} alt="" className="icon" />
           </span>
-          <InputField text="Reciever gets" />
+
+          <InputField
+            text="Reciever gets"
+            curCodes={curCodes}
+            amount={toAmount}
+            onSetAmount={setToAmount}
+            bool={false}
+            setBool={setAmountInFrom}
+            currency={toCurrency}
+            onSetCurrency={setToCurrency}
+          />
         </div>
         <Button className="send-button">Send Money</Button>
       </div>
